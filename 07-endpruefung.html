@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Root-Zugriff: Abschlussprüfung // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .task { margin: 2.2rem 0; padding-top: 1.5rem; border-top: 1px dashed var(--border); }
+  .task-head { display:flex; align-items:baseline; gap:0.7rem; flex-wrap:wrap; }
+  .task-id { font-family: var(--font-mono); color: var(--phosphor); font-size:0.8rem; }
+  .task-status { margin-left:auto; font-family: var(--font-mono); font-size:0.78rem; padding: 0.15rem 0.6rem; border-radius: 3px; border:1px solid var(--border); color: var(--text-faint); }
+  .task-status.pass { color: var(--ok); border-color: var(--ok); }
+  .task-status.fail { color: var(--danger); border-color: var(--danger); }
+  .hint-box { display:none; margin-top:0.7rem; }
+  .hint-box.show { display:block; }
+  .solution-box { display:none; margin-top:0.7rem; }
+  .solution-box.show { display:block; }
+  #cert { display:none; text-align:center; padding: 2.5rem 1.5rem; }
+  #cert.show { display:block; }
+</style>
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Root-Zugriff / Abschlussprüfung</span>
+  <h1 class="mt0">Die finalen Missionen</h1>
+  <p class="dim">Keine Multiple-Choice-Fragen mehr. Du bekommst einen Auftrag in Worten, du schreibst das SQL selbst, der Trainingsserver führt deine Abfrage <strong>wirklich aus</strong> und vergleicht das Ergebnis mit der Musterlösung, egal wie du es formuliert hast, solange das Ergebnis stimmt.</p>
+  <p class="dim">Nach 3 erfolglosen Versuchen bei einer Mission erscheint ein Hinweis. Wer gar nicht weiterkommt, kann sich die Musterlösung anzeigen lassen, probier es aber erst ehrlich selbst, das ist der ganze Sinn der Übung.</p>
+
+  <div class="box ihk">
+    <div class="box-title">Erinnerung: das Schema</div>
+    <p class="mt0" style="margin-bottom:0.6rem;">Alle Missionen laufen gegen dieselbe Trainingsdatenbank aus den vorigen Leveln:</p>
+    <ul style="margin-bottom:0;">
+      <li><code>abteilungen(id, name, standort)</code></li>
+      <li><code>agenten(id, codename, abteilung_id, rang, gehalt, eintrittsjahr)</code></li>
+      <li><code>missionen(id, name, abteilung_id, budget, status)</code></li>
+      <li><code>agenten_missionen(agent_id, mission_id, stunden)</code></li>
+    </ul>
+  </div>
+
+  <div id="tasks"></div>
+
+  <div id="cert">
+    <div class="term" style="display:inline-block; text-align:left; max-width:520px;">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span> zertifikat.txt</div>
+      <div class="term-body">
+        <p style="font-family:var(--font-mono); color:var(--phosphor); margin:0 0 0.5rem;">&gt; ALLE MISSIONEN ABGESCHLOSSEN</p>
+        <h2 style="margin-top:0; border:none; padding:0;">Root-Zugriff gewährt.</h2>
+        <p>Du beherrschst SELECT, WHERE, INSERT, UPDATE, DELETE, Aggregation, GROUP BY/HAVING, JOINs und Unterabfragen, nicht auswendig gelernt, sondern selbst geschrieben und live geprüft. Willkommen im Team, Agent.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pagenav">
+    <a class="btn" href="06-subqueries.html">&larr; Level 6</a>
+    <a class="btn" href="index.html">Zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('endpruefung');
+
+  const tasks = [
+    {
+      id: 't1', label: 'MISSION 01', title: 'Sichtungsprotokoll',
+      mission: 'Liste <code>codename</code> und <code>rang</code> aller Agenten aus der Abteilung mit <code>id = 1</code>, sortiert alphabetisch nach Codename.',
+      type: 'select',
+      solution: "SELECT codename, rang FROM agenten WHERE abteilung_id = 1 ORDER BY codename;",
+      hint: 'Du brauchst SELECT mit zwei Spalten, ein WHERE auf abteilung_id und ORDER BY codename.',
+      starter: 'SELECT codename, rang\nFROM agenten\nWHERE ...'
+    },
+    {
+      id: 't2', label: 'MISSION 02', title: 'Großaufträge',
+      mission: 'Zeige <code>name</code> und <code>budget</code> aller Missionen mit einem Budget über 50000, sortiert <strong>absteigend</strong> nach Budget.',
+      type: 'select',
+      solution: "SELECT name, budget FROM missionen WHERE budget > 50000 ORDER BY budget DESC;",
+      hint: 'WHERE budget > 50000, danach ORDER BY budget DESC.',
+      starter: 'SELECT name, budget\nFROM missionen\nWHERE ...'
+    },
+    {
+      id: 't3', label: 'MISSION 03', title: 'Personalzählung',
+      mission: 'Wie viele Agenten arbeiten in jeder Abteilung? Gib <code>abteilung_id</code> und die Anzahl als <code>anzahl</code> aus, sortiert nach <code>abteilung_id</code>.',
+      type: 'select',
+      solution: "SELECT abteilung_id, COUNT(*) AS anzahl FROM agenten GROUP BY abteilung_id ORDER BY abteilung_id;",
+      hint: 'GROUP BY abteilung_id, COUNT(*) für die Anzahl.',
+      starter: 'SELECT abteilung_id, COUNT(*) AS anzahl\nFROM agenten\nGROUP BY ...'
+    },
+    {
+      id: 't4', label: 'MISSION 04', title: 'Laufende Operationen',
+      mission: 'Liste zu jeder <strong>aktiven</strong> Mission (<code>status = \'aktiv\'</code>) den Namen der Mission und den Namen der zuständigen Abteilung, sortiert nach Missionsname.',
+      type: 'select',
+      solution: "SELECT missionen.name AS mission, abteilungen.name AS abteilung FROM missionen JOIN abteilungen ON missionen.abteilung_id = abteilungen.id WHERE missionen.status = 'aktiv' ORDER BY missionen.name;",
+      hint: 'JOIN missionen mit abteilungen über abteilung_id = id, dann WHERE status = \'aktiv\'.',
+      starter: 'SELECT missionen.name, abteilungen.name\nFROM missionen\nJOIN abteilungen ON ...\nWHERE ...'
+    },
+    {
+      id: 't5', label: 'MISSION 05', title: 'Großeinsätze',
+      mission: 'Zeige die Namen aller Missionen, an denen <strong>mehr als 2</strong> unterschiedliche Agenten beteiligt sind (siehe <code>agenten_missionen</code>), sortiert nach Name.',
+      type: 'select',
+      solution: "SELECT missionen.name FROM missionen JOIN agenten_missionen ON missionen.id = agenten_missionen.mission_id GROUP BY missionen.id HAVING COUNT(DISTINCT agenten_missionen.agent_id) > 2 ORDER BY missionen.name;",
+      hint: 'JOIN missionen mit agenten_missionen, GROUP BY Mission, HAVING COUNT(DISTINCT agent_id) > 2.',
+      starter: 'SELECT missionen.name\nFROM missionen\nJOIN agenten_missionen ON ...\nGROUP BY ...\nHAVING ...'
+    },
+    {
+      id: 't6', label: 'MISSION 06', title: 'Spitzengehälter',
+      mission: 'Liste <code>codename</code> und <code>gehalt</code> aller Agenten, deren Gehalt <strong>über dem Durchschnittsgehalt</strong> aller Agenten liegt, sortiert absteigend nach Gehalt.',
+      type: 'select',
+      solution: "SELECT codename, gehalt FROM agenten WHERE gehalt > (SELECT AVG(gehalt) FROM agenten) ORDER BY gehalt DESC;",
+      hint: 'WHERE gehalt > (SELECT AVG(gehalt) FROM agenten)',
+      starter: 'SELECT codename, gehalt\nFROM agenten\nWHERE gehalt > (SELECT ... )\nORDER BY ...'
+    },
+    {
+      id: 't7', label: 'MISSION 07', title: 'Neuzugang',
+      mission: 'Füge einen neuen Agenten hinzu: <code>id 11</code>, Codename <code>"Phantom"</code>, Abteilung <code>2</code>, Rang <code>"Junior"</code>, Gehalt <code>42000</code>, Eintrittsjahr <code>2026</code>.',
+      type: 'mutation',
+      solution: "INSERT INTO agenten (id, codename, abteilung_id, rang, gehalt, eintrittsjahr) VALUES (11, 'Phantom', 2, 'Junior', 42000, 2026);",
+      verify: "SELECT * FROM agenten ORDER BY id;",
+      hint: 'INSERT INTO agenten (id, codename, abteilung_id, rang, gehalt, eintrittsjahr) VALUES (...);',
+      starter: "INSERT INTO agenten (id, codename, abteilung_id, rang, gehalt, eintrittsjahr)\nVALUES ( ... );"
+    },
+    {
+      id: 't8', label: 'MISSION 08', title: 'Gehaltsrunde',
+      mission: 'Erhöhe das Gehalt <strong>aller</strong> Agenten mit Rang <code>"Senior"</code> um 10%.',
+      type: 'mutation',
+      solution: "UPDATE agenten SET gehalt = gehalt * 1.1 WHERE rang = 'Senior';",
+      verify: "SELECT id, codename, abteilung_id, rang, ROUND(gehalt,2) AS gehalt, eintrittsjahr FROM agenten ORDER BY id;",
+      hint: 'UPDATE agenten SET gehalt = gehalt * 1.1 WHERE rang = \'Senior\';',
+      starter: "UPDATE agenten\nSET gehalt = ...\nWHERE rang = 'Senior';"
+    },
+  ];
+
+  const attempts = {};
+  tasks.forEach(t => attempts[t.id] = 0);
+
+  function compareResults(a, b) {
+    if (a.error || b.error) return false;
+    if (a.columns.length !== b.columns.length) return false;
+    const norm = (res) => res.values.map(row => JSON.stringify(row)).sort();
+    const na = norm(a), nb = norm(b);
+    if (na.length !== nb.length) return false;
+    return na.every((v, i) => v === nb[i]);
+  }
+
+  async function gradeTask(task) {
+    const input = document.getElementById(`${task.id}-input`);
+    const out = document.getElementById(`${task.id}-out`);
+    const status = document.getElementById(`${task.id}-status`);
+    status.textContent = 'prüfe…';
+    const userSql = input.value;
+
+    const dbUser = await nzFreshDb();
+    const dbModel = await nzFreshDb();
+
+    const userExec = nzRunSql(dbUser, userSql);
+    out.innerHTML = nzResultToHtml(userExec);
+
+    if (userExec.error) {
+      status.textContent = 'FEHLER';
+      status.className = 'task-status fail';
+      registerAttempt(task, false);
+      return;
+    }
+
+    let userCheck, modelCheck;
+    if (task.type === 'mutation') {
+      userCheck = nzRunSql(dbUser, task.verify);
+      modelCheck = (() => { nzRunSql(dbModel, task.solution); return nzRunSql(dbModel, task.verify); })();
+    } else {
+      userCheck = userExec;
+      modelCheck = nzRunSql(dbModel, task.solution);
+    }
+
+    const pass = compareResults(userCheck, modelCheck);
+    status.textContent = pass ? 'BESTANDEN' : 'NICHT KORREKT';
+    status.className = 'task-status ' + (pass ? 'pass' : 'fail');
+    registerAttempt(task, pass);
+  }
+
+  function registerAttempt(task, pass) {
+    if (pass) {
+      nzSetLevelDone('endpruefung_' + task.id);
+      checkAllDone();
+      return;
+    }
+    attempts[task.id]++;
+    if (attempts[task.id] >= 3) {
+      document.getElementById(`${task.id}-hint`).classList.add('show');
+    }
+  }
+
+  function checkAllDone() {
+    const allDone = tasks.every(t => nzIsLevelDone('endpruefung_' + t.id));
+    if (allDone) {
+      nzSetLevelDone('endpruefung');
+      document.getElementById('cert').classList.add('show');
+      document.getElementById('cert').scrollIntoView({ behavior: 'smooth' });
+      nzRenderTopbar('endpruefung');
+    }
+  }
+
+  function renderTasks() {
+    const el = document.getElementById('tasks');
+    el.innerHTML = tasks.map(t => `
+      <div class="task">
+        <div class="task-head">
+          <span class="task-id">${t.label}</span>
+          <h3 style="margin:0;">${t.title}</h3>
+          <span class="task-status" id="${t.id}-status">offen</span>
+        </div>
+        <p>${t.mission}</p>
+        <div class="sandbox">
+          <textarea id="${t.id}-input" spellcheck="false">${t.starter}</textarea>
+          <div class="sandbox-actions">
+            <button class="btn primary" id="${t.id}-submit">Einreichen &amp; prüfen</button>
+            <button class="btn small" id="${t.id}-showhint">Hinweis</button>
+            <button class="btn small" id="${t.id}-showsolution">Musterlösung</button>
+          </div>
+          <div class="sandbox-out" id="${t.id}-out"></div>
+          <div class="box warn hint-box" id="${t.id}-hint"><div class="box-title">Hinweis</div><p class="mt0" style="margin-bottom:0;">${t.hint}</p></div>
+          <div class="box exam solution-box" id="${t.id}-solution"><div class="box-title">Musterlösung</div><pre style="margin:0;">${t.solution}</pre></div>
+        </div>
+      </div>`).join('');
+
+    tasks.forEach(t => {
+      document.getElementById(`${t.id}-submit`).addEventListener('click', () => gradeTask(t));
+      document.getElementById(`${t.id}-showhint`).addEventListener('click', () => {
+        document.getElementById(`${t.id}-hint`).classList.toggle('show');
+      });
+      document.getElementById(`${t.id}-showsolution`).addEventListener('click', () => {
+        document.getElementById(`${t.id}-solution`).classList.toggle('show');
+      });
+      if (nzIsLevelDone('endpruefung_' + t.id)) {
+        const status = document.getElementById(`${t.id}-status`);
+        status.textContent = 'BESTANDEN';
+        status.className = 'task-status pass';
+      }
+    });
+  }
+
+  renderTasks();
+  checkAllDone();
+</script>
+</body>
+</html>

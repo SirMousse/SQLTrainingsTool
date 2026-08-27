@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 3: Daten verändern // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Zugriffslevel 3 / 7</span>
+  <h1 class="mt0">Daten verändern: INSERT, UPDATE, DELETE</h1>
+  <p class="dim">Bisher hast du nur gelesen. Jetzt greifst du wirklich in die Datenbank ein: Das ist <strong>DML</strong>, Data Manipulation Language.</p>
+
+  <h2>Neue Datensätze: INSERT</h2>
+  <pre>INSERT INTO agenten (id, codename, abteilung_id, rang, gehalt, eintrittsjahr)
+VALUES (11, 'Phantom', 2, 'Junior', 42000, 2026);</pre>
+  <p>Du nennst die Tabelle, in Klammern die Spalten, die du befüllst, und dahinter mit <code>VALUES</code> die passenden Werte, in exakt derselben Reihenfolge. Lässt du eine Spalte weg, muss sie entweder <code>NULL</code> erlauben oder einen Standardwert haben.</p>
+
+  <h2>Bestehende Datensätze ändern: UPDATE</h2>
+  <pre>UPDATE agenten
+SET gehalt = gehalt * 1.1
+WHERE rang = 'Senior';</pre>
+  <p>Mit <code>SET</code> legst du die neuen Werte fest, mit <code>WHERE</code> schränkst du ein, <em>welche</em> Zeilen betroffen sind. Man kann sogar mit dem alten Wert rechnen, wie hier: 10% Gehaltserhöhung für alle Senior-Agenten.</p>
+
+  <h2>Datensätze löschen: DELETE</h2>
+  <pre>DELETE FROM agenten
+WHERE codename = 'Distel';</pre>
+
+  <div class="box warn">
+    <div class="box-title">Der gefährlichste Tippfehler in SQL</div>
+    <p class="mt0" style="margin-bottom:0;">Vergisst du bei <code>UPDATE</code> oder <code>DELETE</code> das <code>WHERE</code>, betrifft der Befehl <strong>jede einzelne Zeile der Tabelle</strong>. <code>DELETE FROM agenten;</code> ohne WHERE löscht wirklich alle Agenten. In echten Systemen ist das einer der häufigsten Gründe für "wir brauchen dringend ein Backup"-Momente. Merksatz: <strong>WHERE zuerst denken, dann erst ausführen.</strong></p>
+  </div>
+
+  <div class="box ihk">
+    <div class="box-title">IHK-Hinweis</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>DML-Befehle (INSERT/UPDATE/DELETE) werden von DDL-Befehlen (CREATE/ALTER/DROP) klar unterschieden, das ist eine beliebte Zuordnungsfrage</li>
+      <li>Referentielle Integrität: Ein <code>DELETE</code> kann fehlschlagen oder Folgeprobleme verursachen, wenn noch Fremdschlüssel auf den Datensatz zeigen</li>
+      <li>Transaktionen (<code>COMMIT</code>/<code>ROLLBACK</code>) sichern DML-Änderungen ab, wird in fortgeschrittenen Prüfungsteilen thematisiert</li>
+    </ul>
+  </div>
+
+  <div class="box exam">
+    <div class="box-title">Mögliche Prüfungsfragen</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Was passiert, wenn bei einem UPDATE-Befehl die WHERE-Klausel fehlt?</li>
+      <li>Formulieren Sie einen SQL-Befehl, der das Gehalt des Agenten mit Codename "Rabe" auf 55000 setzt.</li>
+      <li>Nennen Sie die drei DML-Befehle und ihre jeweilige Funktion.</li>
+    </ul>
+  </div>
+
+  <div class="box fact">
+    <div class="box-title">Faktencheck: Wahr oder falsch?</div>
+    <div id="factcheck-3"></div>
+  </div>
+
+  <h2>Sandkasten</h2>
+  <p>Füge einen neuen Agenten hinzu, ändere ein Gehalt oder lösche einen Eintrag, und schau danach mit <code>SELECT * FROM agenten;</code> nach, was passiert ist. Mit "DB zurücksetzen" ist alles wieder beim Original.</p>
+  <div id="sb3"></div>
+
+  <h2>Kurztest</h2>
+  <p class="dim">Mindestens 80% richtig, um Level 4 freizuschalten.</p>
+  <div id="quiz3"></div>
+
+  <div class="pagenav">
+    <a class="btn" href="02-select.html">&larr; Level 2</a>
+    <a class="btn" href="index.html">Zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('dml');
+  nzBuildSandbox('sb3', "INSERT INTO agenten (id, codename, abteilung_id, rang, gehalt, eintrittsjahr)\nVALUES (11, 'Phantom', 2, 'Junior', 42000, 2026);\n\nSELECT * FROM agenten;");
+
+  nzRenderFactcheck('factcheck-3', [
+    { text: 'Ein DELETE ohne WHERE löscht die ganze Tabelle selbst, nicht nur ihren Inhalt.', wahr: false, erklaerung: 'Falsch: DELETE FROM tabelle; löscht alle Zeilen (den Inhalt), aber die Tabelle selbst mit ihrer Struktur bleibt bestehen. Um die Tabelle selbst zu entfernen, braucht man DROP TABLE.' },
+    { text: 'Ein bekannter Comic-Strip in der Programmierwelt handelt von einem Kind, dessen Name eine getarnte SQL-Injection ist, die eine Schülertabelle löscht.', wahr: true, erklaerung: 'Richtig, gemeint ist der bekannte xkcd-Comic "Exploits of a Mom", ein Klassiker, wenn es um die Gefahren von ungeprüften Nutzereingaben in SQL-Befehlen geht.' },
+    { text: 'UPDATE kann nur einen einzigen Datensatz gleichzeitig verändern.', wahr: false, erklaerung: 'Falsch: UPDATE ändert alle Zeilen, die die WHERE-Bedingung erfüllen, das können null, eine oder tausende Zeilen sein.' },
+  ]);
+
+  const pool3 = [
+    { q: 'Welcher Befehl fügt einen neuen Datensatz hinzu?', options: ['INSERT INTO', 'ADD ROW', 'CREATE ROW', 'NEW INTO'], correct: 0, explain: 'INSERT INTO tabelle (...) VALUES (...) fügt einen neuen Datensatz ein.' },
+    { q: 'Was passiert bei "UPDATE agenten SET gehalt = 50000;" ohne WHERE?', options: ['Alle Agenten bekommen 50000 Gehalt', 'Nichts, der Befehl ist ungültig', 'Nur der erste Agent wird geändert', 'Es kommt automatisch eine Sicherheitsabfrage'], correct: 0, explain: 'Ohne WHERE betrifft UPDATE ausnahmslos alle Zeilen der Tabelle.' },
+    { q: 'Welcher Befehl entfernt Zeilen aus einer Tabelle, ohne die Tabelle selbst zu löschen?', options: ['DELETE FROM', 'DROP TABLE', 'REMOVE TABLE', 'TRUNCATE STRUCTURE'], correct: 0, explain: 'DELETE FROM tabelle WHERE ... entfernt einzelne Zeilen, die Tabellenstruktur bleibt erhalten.' },
+    { q: 'In welcher Kategorie werden INSERT, UPDATE und DELETE zusammengefasst?', options: ['DML (Data Manipulation Language)', 'DDL (Data Definition Language)', 'DQL (Data Query Language)', 'DCL (Data Control Language)'], correct: 0, explain: 'DML umfasst die Befehle, die Daten (nicht die Struktur) verändern: INSERT, UPDATE, DELETE.' },
+    { q: 'Warum ist WHERE bei UPDATE/DELETE so wichtig?', options: ['Ohne WHERE sind alle Zeilen betroffen', 'WHERE ist bei UPDATE/DELETE optional und wirkungslos', 'WHERE bestimmt nur die Sortierung', 'WHERE ist nur bei SELECT erlaubt'], correct: 0, explain: 'WHERE grenzt ein, welche Zeilen geändert oder gelöscht werden, ohne WHERE trifft es alle.' },
+  ];
+  nzRenderQuiz('quiz3', pool3, { count: 5, passRatio: 0.8, levelId: 'dml', onPass: "location.href='04-aggregat.html'" });
+</script>
+</body>
+</html>

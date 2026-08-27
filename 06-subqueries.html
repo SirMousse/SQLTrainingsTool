@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 6: Unterabfragen // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Zugriffslevel 6 / 7</span>
+  <h1 class="mt0">Unterabfragen: Query-Inception</h1>
+  <p class="dim">Eine <strong>Unterabfrage</strong> (Subquery) ist eine komplette SELECT-Abfrage, die innerhalb einer anderen Abfrage steckt, in Klammern, wie eine Funktion in einer Funktion.</p>
+
+  <h2>Subquery in WHERE: ein einzelner Wert</h2>
+  <p>Beispiel: "Zeig mir alle Agenten, deren Gehalt über dem Durchschnitt liegt." Du brauchst zwei Schritte: Erst den Durchschnitt berechnen, dann damit vergleichen. Eine Subquery macht das in einem Rutsch:</p>
+  <pre>SELECT codename, gehalt
+FROM agenten
+WHERE gehalt > (SELECT AVG(gehalt) FROM agenten);</pre>
+  <p>Die innere Abfrage <code>(SELECT AVG(gehalt) FROM agenten)</code> läuft zuerst und liefert einen einzelnen Wert, mit dem die äußere Abfrage dann arbeitet, als wäre es eine ganz normale Zahl.</p>
+
+  <h2>Subquery mit IN: eine Liste von Werten</h2>
+  <p>Liefert die innere Abfrage mehrere Werte, nutzt man <code>IN</code> statt <code>=</code> oder <code>&gt;</code>:</p>
+  <pre>SELECT codename
+FROM agenten
+WHERE id IN (SELECT agent_id FROM agenten_missionen WHERE mission_id = 3);</pre>
+  <p class="small dim">Übersetzt: "Alle Agenten, deren id in der Liste der Agenten-IDs auftaucht, die an Mission 3 beteiligt sind."</p>
+
+  <h2>EXISTS: gibt es überhaupt einen Treffer?</h2>
+  <p><code>EXISTS</code> prüft nur, <em>ob</em> die innere Abfrage mindestens eine Zeile liefert, nicht, welche Werte das sind. Das ist oft schneller als IN bei großen Datenmengen:</p>
+  <pre>SELECT name
+FROM missionen m
+WHERE EXISTS (
+  SELECT 1 FROM agenten_missionen am WHERE am.mission_id = m.id
+);</pre>
+  <p class="small dim">Diese Version findet alle Missionen, an denen mindestens ein Agent beteiligt ist. Beachte: Die innere Abfrage bezieht sich hier auf <code>m.id</code> aus der äußeren Abfrage, man nennt das eine <strong>korrelierte Subquery</strong>, weil innere und äußere Abfrage voneinander abhängen.</p>
+
+  <h2>Subquery in FROM: eine "Tabelle" aus dem Nichts</h2>
+  <p>Eine Subquery kann auch als ganze Tabelle dienen, mit der du weiterarbeitest:</p>
+  <pre>SELECT abteilung_id, schnitt
+FROM (
+  SELECT abteilung_id, AVG(gehalt) AS schnitt
+  FROM agenten
+  GROUP BY abteilung_id
+) AS abteilungsschnitt
+WHERE schnitt > 50000;</pre>
+
+  <div class="box warn">
+    <div class="box-title">Subquery oder JOIN?</div>
+    <p class="mt0" style="margin-bottom:0;">Vieles, was mit Subqueries geht, geht auch mit JOINs, und umgekehrt. Faustregel: Willst du Spalten aus <em>beiden</em> Tabellen gleichzeitig sehen, meist JOIN. Willst du nur <em>filtern</em>, basierend darauf, was in einer anderen Tabelle existiert, ist eine Subquery oft klarer zu lesen.</p>
+  </div>
+
+  <div class="box ihk">
+    <div class="box-title">IHK-Hinweis</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Unterscheiden Sie: skalare Subquery (ein Wert), Listen-Subquery (mit IN), korrelierte Subquery (bezieht sich auf äußere Abfrage)</li>
+      <li>Subqueries stehen immer in runden Klammern, ein häufiger Syntaxfehler ist das Vergessen der Klammern</li>
+      <li>In der Prüfung wird oft verlangt, dieselbe Aufgabe sowohl mit JOIN als auch mit Subquery zu lösen</li>
+    </ul>
+  </div>
+
+  <div class="box exam">
+    <div class="box-title">Mögliche Prüfungsfragen</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Was ist der Unterschied zwischen einer skalaren und einer korrelierten Subquery?</li>
+      <li>Formulieren Sie eine Abfrage, die alle Missionen zeigt, deren Budget über dem Durchschnittsbudget aller Missionen liegt.</li>
+      <li>Wann ist EXISTS einer IN-Subquery vorzuziehen?</li>
+    </ul>
+  </div>
+
+  <div class="box fact">
+    <div class="box-title">Faktencheck: Wahr oder falsch?</div>
+    <div id="factcheck-6"></div>
+  </div>
+
+  <h2>Sandkasten</h2>
+  <div id="sb6"></div>
+
+  <h2>Kurztest</h2>
+  <p class="dim">Mindestens 80% richtig, um Level 7 (Root-Zugriff) freizuschalten.</p>
+  <div id="quiz6"></div>
+
+  <div class="pagenav">
+    <a class="btn" href="05-joins.html">&larr; Level 5</a>
+    <a class="btn" href="index.html">Zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('subqueries');
+  nzBuildSandbox('sb6', "SELECT codename, gehalt\nFROM agenten\nWHERE gehalt > (SELECT AVG(gehalt) FROM agenten)\nORDER BY gehalt DESC;");
+
+  nzRenderFactcheck('factcheck-6', [
+    { text: 'Eine Subquery muss immer in runden Klammern stehen.', wahr: true, erklaerung: 'Richtig, die Klammern sind syntaktisch zwingend erforderlich.' },
+    { text: 'EXISTS gibt die tatsächlichen Werte der inneren Abfrage zurück.', wahr: false, erklaerung: 'Falsch: EXISTS liefert nur WAHR oder FALSCH, je nachdem ob die innere Abfrage mindestens eine Zeile findet.' },
+    { text: 'Eine korrelierte Subquery bezieht sich auf eine Spalte der äußeren Abfrage und wird quasi pro Zeile neu ausgewertet.', wahr: true, erklaerung: 'Richtig, genau das unterscheidet sie von einer unabhängigen (nicht-korrelierten) Subquery.' },
+  ]);
+
+  const pool6 = [
+    { q: 'Was liefert eine skalare Subquery?', options: ['Genau einen einzelnen Wert', 'Immer eine ganze Tabelle', 'Nur WAHR oder FALSCH', 'Nie einen Rückgabewert'], correct: 0, explain: 'Eine skalare Subquery gibt genau einen Wert zurück, z. B. einen Durchschnitt.' },
+    { q: 'Wann verwendet man IN statt = bei einer Subquery?', options: ['Wenn die innere Abfrage mehrere Werte liefern kann', 'Wenn die innere Abfrage nie Werte liefert', 'IN und = sind immer austauschbar', 'IN funktioniert nur mit Zahlen'], correct: 0, explain: 'IN vergleicht mit einer Liste von Werten, = erwartet genau einen Wert.' },
+    { q: 'Was macht EXISTS?', options: ['Prüft, ob die innere Abfrage mindestens eine Zeile liefert', 'Zählt die Zeilen der inneren Abfrage', 'Sortiert die äußere Abfrage', 'Löscht doppelte Zeilen'], correct: 0, explain: 'EXISTS liefert WAHR, sobald die innere Abfrage mindestens einen Treffer hat.' },
+    { q: 'Was zeichnet eine korrelierte Subquery aus?', options: ['Sie bezieht sich auf eine Spalte der äußeren Abfrage', 'Sie darf keine WHERE-Klausel enthalten', 'Sie muss immer GROUP BY nutzen', 'Sie kann nur in FROM stehen'], correct: 0, explain: 'Korrelierte Subqueries greifen auf Spalten der äußeren Abfrage zu und werden quasi pro Zeile neu berechnet.' },
+    { q: 'Wo müssen Subqueries syntaktisch stehen?', options: ['In runden Klammern', 'In eckigen Klammern', 'Nach einem Semikolon', 'Am Dateianfang'], correct: 0, explain: 'Subqueries stehen immer in runden Klammern ( ... ).' },
+  ];
+  nzRenderQuiz('quiz6', pool6, { count: 5, passRatio: 0.8, levelId: 'subqueries', onPass: "location.href='07-endpruefung.html'" });
+</script>
+</body>
+</html>

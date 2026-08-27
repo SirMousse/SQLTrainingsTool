@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 2: SELECT &amp; Filtern // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Zugriffslevel 2 / 7</span>
+  <h1 class="mt0">SELECT &amp; Filtern: Daten abfragen</h1>
+  <p class="dim">Der wichtigste Befehl in SQL überhaupt: Daten aus einer Tabelle herausholen, genau die, die du brauchst.</p>
+
+  <h2>Die Grundform</h2>
+  <pre>SELECT spalte1, spalte2
+FROM tabelle
+WHERE bedingung
+ORDER BY spalte
+LIMIT anzahl;</pre>
+  <p>Das liest sich fast wie Englisch: <em>"Wähle diese Spalten aus dieser Tabelle, wo diese Bedingung gilt, sortiert nach ..., begrenzt auf ..."</em>. Wichtig: Diese Reihenfolge im Code ist Pflicht: <code>WHERE</code> kommt vor <code>ORDER BY</code>, das wiederum vor <code>LIMIT</code>.</p>
+  <p>Mit <code>*</code> statt Spaltennamen bekommst du <em>alle</em> Spalten:</p>
+  <pre>SELECT * FROM agenten;</pre>
+
+  <h2>Filtern mit WHERE</h2>
+  <p>Mit <code>WHERE</code> lässt du nur Zeilen durch, die eine Bedingung erfüllen:</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Operator</th><th>Bedeutung</th></tr></thead>
+    <tbody>
+      <tr><td><code>=</code></td><td>gleich</td></tr>
+      <tr><td><code>&lt;&gt;</code> oder <code>!=</code></td><td>ungleich</td></tr>
+      <tr><td><code>&gt; &lt; &gt;= &lt;=</code></td><td>größer / kleiner / größer-gleich / kleiner-gleich</td></tr>
+      <tr><td><code>AND</code> / <code>OR</code> / <code>NOT</code></td><td>Bedingungen verknüpfen bzw. verneinen</td></tr>
+      <tr><td><code>BETWEEN a AND b</code></td><td>Wert liegt im Bereich a bis b (inklusive)</td></tr>
+      <tr><td><code>IN (a, b, c)</code></td><td>Wert ist einer aus der Liste</td></tr>
+      <tr><td><code>LIKE 'Muster'</code></td><td>Text-Muster mit Platzhaltern <code>%</code> (beliebig viele Zeichen) und <code>_</code> (genau ein Zeichen)</td></tr>
+      <tr><td><code>IS NULL</code> / <code>IS NOT NULL</code></td><td>Wert ist leer / nicht leer</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="box warn">
+    <div class="box-title">Häufiger Stolperstein</div>
+    <p class="mt0" style="margin-bottom:0;"><code>WHERE gehalt = NULL</code> funktioniert <strong>nie</strong>, auch nicht bei leeren Werten! NULL bedeutet "unbekannt", und "unbekannt = unbekannt" ist selbst wieder unbekannt, nicht wahr. Richtig ist: <code>WHERE gehalt IS NULL</code>.</p>
+  </div>
+
+  <p>Beispiel: Alle Senior-Agenten mit Gehalt über 60000:</p>
+  <pre>SELECT codename, gehalt
+FROM agenten
+WHERE rang = 'Senior' AND gehalt > 60000;</pre>
+  <p class="small dim">Textwerte stehen immer in <strong>einfachen</strong> Anführungszeichen: <code>'Senior'</code>, nicht doppelten.</p>
+
+  <h2>Sortieren: ORDER BY</h2>
+  <pre>SELECT codename, gehalt
+FROM agenten
+ORDER BY gehalt DESC;</pre>
+  <p><code>ASC</code> (aufsteigend, Standard falls weggelassen) oder <code>DESC</code> (absteigend). Mehrere Spalten sind möglich: <code>ORDER BY abteilung_id, gehalt DESC</code> sortiert zuerst nach Abteilung, innerhalb jeder Abteilung nach Gehalt.</p>
+
+  <h2>Begrenzen &amp; Duplikate entfernen</h2>
+  <p><code>LIMIT n</code> gibt nur die ersten n Zeilen zurück, praktisch für Top-Listen. <code>DISTINCT</code> entfernt doppelte Werte:</p>
+  <pre>SELECT DISTINCT rang FROM agenten;</pre>
+
+  <div class="box ihk">
+    <div class="box-title">IHK-Hinweis</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Die Reihenfolge <code>SELECT &rarr; FROM &rarr; WHERE &rarr; ORDER BY &rarr; LIMIT</code> wird gerne als Lückentext abgefragt</li>
+      <li>Unterschied <code>=</code> vs. <code>LIKE</code> mit Wildcards ist ein Klassiker</li>
+      <li>SQL-Schlüsselwörter sind nicht case-sensitiv (<code>select</code> = <code>SELECT</code>), Konvention ist aber Großschreibung für bessere Lesbarkeit</li>
+    </ul>
+  </div>
+
+  <div class="box exam">
+    <div class="box-title">Mögliche Prüfungsfragen</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Formulieren Sie eine SQL-Abfrage, die alle Agenten mit Rang "Junior" oder "Mittel" ausgibt, sortiert nach Eintrittsjahr.</li>
+      <li>Erklären Sie den Unterschied zwischen <code>WHERE spalte = NULL</code> und <code>WHERE spalte IS NULL</code>.</li>
+      <li>Wofür steht der Platzhalter <code>%</code> bei LIKE?</li>
+    </ul>
+  </div>
+
+  <div class="box fact">
+    <div class="box-title">Faktencheck: Wahr oder falsch?</div>
+    <div id="factcheck-2"></div>
+  </div>
+
+  <h2>Sandkasten</h2>
+  <p>Probier z. B. <code>LIKE</code> mit einem Wildcard aus, oder sortiere die Agenten nach Gehalt:</p>
+  <div id="sb2"></div>
+
+  <h2>Kurztest</h2>
+  <p class="dim">Mindestens 80% richtig, um Level 3 freizuschalten.</p>
+  <div id="quiz2"></div>
+
+  <div class="pagenav">
+    <a class="btn" href="01-grundlagen.html">&larr; Level 1</a>
+    <a class="btn" href="index.html">Zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('select');
+  nzBuildSandbox('sb2', "SELECT codename, rang, gehalt\nFROM agenten\nWHERE codename LIKE '%e%'\nORDER BY gehalt DESC;");
+
+  nzRenderFactcheck('factcheck-2', [
+    { text: '"SELECT *" gilt in echten Anwendungen als Best Practice, weil man dann nichts vergisst.', wahr: false, erklaerung: 'Falsch: In der Praxis vermeidet man SELECT * meist, weil es unnötig viele Daten überträgt und Abfragen bei Tabellenänderungen instabil macht. Zum Erkunden und Lernen ist es aber völlig okay.' },
+    { text: 'LIKE ist standardmäßig oft case-insensitive, kann sich aber je nach Datenbanksystem unterscheiden.', wahr: true, erklaerung: 'Richtig, viele Systeme behandeln Groß-/Kleinschreibung bei LIKE je nach Konfiguration unterschiedlich, ein beliebter Fallstrick in der Praxis.' },
+    { text: 'ORDER BY muss vor WHERE stehen.', wahr: false, erklaerung: 'Falsch, die feste Reihenfolge ist SELECT, FROM, WHERE, ORDER BY, LIMIT.' },
+  ]);
+
+  const pool2 = [
+    { q: 'Welche Reihenfolge ist in SQL korrekt?', options: ['SELECT, FROM, WHERE, ORDER BY, LIMIT', 'SELECT, WHERE, FROM, LIMIT, ORDER BY', 'FROM, SELECT, ORDER BY, WHERE, LIMIT', 'WHERE, SELECT, FROM, LIMIT, ORDER BY'], correct: 0, explain: 'Die feste Reihenfolge lautet SELECT, FROM, WHERE, ORDER BY, LIMIT.' },
+    { q: 'Welcher Ausdruck findet alle Codenamen, die mit "F" beginnen?', options: ["codename LIKE 'F%'", "codename = 'F'", "codename IN 'F'", "codename LIKE '%F'"], correct: 0, explain: "'F%' bedeutet: beginnt mit F, danach beliebig viele Zeichen." },
+    { q: 'Wie prüft man korrekt, ob eine Spalte leer (NULL) ist?', options: ['spalte IS NULL', 'spalte = NULL', 'spalte == NULL', 'spalte <> NULL'], correct: 0, explain: 'NULL-Werte werden ausschließlich mit IS NULL bzw. IS NOT NULL geprüft.' },
+    { q: 'Was bewirkt DISTINCT?', options: ['Entfernt doppelte Werte aus dem Ergebnis', 'Sortiert das Ergebnis', 'Begrenzt die Zeilenanzahl', 'Zählt die Zeilen'], correct: 0, explain: 'DISTINCT gibt jeden unterschiedlichen Wert nur einmal aus.' },
+    { q: 'Wie gibst du nur die ersten 3 Zeilen eines Ergebnisses zurück?', options: ['LIMIT 3', 'TOP 3', 'FIRST 3', 'MAX 3'], correct: 0, explain: 'LIMIT 3 (in SQLite/MySQL/PostgreSQL) begrenzt die Ergebnismenge auf 3 Zeilen.' },
+    { q: 'Welche Bedingung liefert alle Agenten mit Gehalt zwischen 40000 und 60000 (inklusive)?', options: ['gehalt BETWEEN 40000 AND 60000', 'gehalt IN 40000 AND 60000', 'gehalt LIKE 40000-60000', 'gehalt = 40000 OR 60000'], correct: 0, explain: 'BETWEEN a AND b prüft, ob der Wert im (inklusiven) Bereich liegt.' },
+  ];
+  nzRenderQuiz('quiz2', pool2, { count: 5, passRatio: 0.8, levelId: 'select', onPass: "location.href='03-dml.html'" });
+</script>
+</body>
+</html>

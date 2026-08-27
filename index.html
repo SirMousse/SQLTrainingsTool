@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NULLZEIT SYSTEMS // Trainingsterminal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="term">
+    <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span> root@nullzeit:~/onboarding.sh</div>
+    <div class="term-body">
+      <div id="boot-lines" style="font-family:var(--font-mono); font-size:0.92rem; color:var(--phosphor-bright); min-height:9.5em;"></div>
+    </div>
+  </div>
+
+  <div id="main-content" style="display:none;">
+
+    <div class="term">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span> briefing.txt</div>
+      <div class="term-body">
+        <span class="eyebrow">Auftrag</span>
+        <h1 class="mt0">Willkommen im Trainingsterminal.</h1>
+        <p>Du bist frisch angeworben bei <strong>NULLZEIT SYSTEMS</strong>, einem (fiktiven) Kollektiv, das Firmen dabei hilft, ihre Datenbanken abzusichern, indem es sie vorher selbst knackt. Bevor du an echte Systeme darfst, musst du die Sprache lernen, mit der jede Datenbank der Welt spricht: <strong>SQL</strong>.</p>
+        <p class="dim">Sieben Zugriffslevel stehen zwischen dir und Root-Zugriff. Jedes Level erklärt dir die Begriffe in einfachen Worten, zeigt dir IHK-relevante Fakten, lässt dich in einem echten SQL-Sandkasten üben und schließt mit einem kurzen Test ab. Level für Level schaltest du das nächste frei.</p>
+      </div>
+    </div>
+
+    <h2>Zugriffslevel</h2>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="box fact">
+      <div class="box-title">Wieso "SQL"?</div>
+      <p class="small mt0">SQL steht für <em>Structured Query Language</em>, zu Deutsch etwa "strukturierte Abfragesprache". Offiziell wird es oft "Ess-Kju-Ell" ausgesprochen, viele sagen aber auch einfach "Sequel", ein Überbleibsel aus der Urversion der Sprache, die 1974 tatsächlich SEQUEL hieß, bis ein Markenrechtsstreit den Namen kürzen ließ.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+  const tilesData = [
+    { id: 'grundlagen',  num: 'LEVEL 1', title: 'Grundlagen',              desc: 'Was ist eine Datenbank? Tabellen, Spalten, Datentypen.',        href: '01-grundlagen.html' },
+    { id: 'select',      num: 'LEVEL 2', title: 'SELECT & Filtern',        desc: 'Daten abfragen, sortieren, einschränken.',                      href: '02-select.html' },
+    { id: 'dml',         num: 'LEVEL 3', title: 'Daten verändern',         desc: 'INSERT, UPDATE, DELETE, die Datenbank manipulieren.',    href: '03-dml.html' },
+    { id: 'aggregat',    num: 'LEVEL 4', title: 'Aggregation & Gruppen',   desc: 'COUNT, SUM, AVG, GROUP BY, HAVING.',                            href: '04-aggregat.html' },
+    { id: 'joins',       num: 'LEVEL 5', title: 'JOINs',                   desc: 'Mehrere Tabellen gleichzeitig befragen.',                       href: '05-joins.html' },
+    { id: 'subqueries',  num: 'LEVEL 6', title: 'Unterabfragen',           desc: 'Eine Abfrage in der anderen, Query-Inception.',          href: '06-subqueries.html' },
+    { id: 'endpruefung', num: 'ROOT',    title: 'Abschlussprüfung',        desc: 'Echte Missionen. Du schreibst SQL, der Server prüft.',          href: '07-endpruefung.html' },
+  ];
+
+  function renderTiles() {
+    const el = document.getElementById('tiles');
+    el.innerHTML = tilesData.map((t, i) => {
+      const done = nzIsLevelDone(t.id);
+      const unlocked = nzIsUnlocked(t.id);
+      const cls = done ? 'tile done' : (unlocked ? 'tile current' : 'tile locked');
+      const status = done ? 'ERLEDIGT' : (unlocked ? 'BEREIT' : 'GESPERRT');
+      const href = unlocked ? t.href : '#';
+      return `<a class="${cls}" href="${href}">
+        <span class="tstatus">${status}</span>
+        <div class="tnum">${t.num}</div>
+        <div class="ttitle">${t.title}</div>
+        <div class="tdesc">${t.desc}</div>
+      </a>`;
+    }).join('');
+  }
+
+  nzTypewrite('boot-lines', [
+    '&gt; Verbindung zu NULLZEIT-TRAININGSSERVER wird aufgebaut...',
+    '&gt; Authentifizierung... OK',
+    '&gt; Lade Onboarding-Protokoll...',
+    '&gt; Willkommen, Trainee. Ladevorgang abgeschlossen.'
+  ], 16, () => {
+    document.getElementById('main-content').style.display = 'block';
+    renderTiles();
+  });
+</script>
+</body>
+</html>

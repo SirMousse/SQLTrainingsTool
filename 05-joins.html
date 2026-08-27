@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 5: JOINs // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Zugriffslevel 5 / 7</span>
+  <h1 class="mt0">JOINs: Mehrere Tabellen gleichzeitig befragen</h1>
+  <p class="dim">Das ist der Moment, in dem die ganze Fremdschlüssel-Sache aus Level 1 endlich Sinn ergibt. Mit JOINs verknüpfst du Zeilen aus verschiedenen Tabellen, die über einen Fremdschlüssel zusammengehören.</p>
+
+  <h2>Das Grundproblem</h2>
+  <p>In <code>agenten</code> steht nur <code>abteilung_id</code>, eine Zahl, nicht der Name der Abteilung. Der Name steckt in der Tabelle <code>abteilungen</code>. Ein JOIN "klebt" beide Tabellen zeilenweise zusammen, dort wo die IDs übereinstimmen.</p>
+
+  <h2>INNER JOIN</h2>
+  <pre>SELECT agenten.codename, abteilungen.name AS abteilung
+FROM agenten
+INNER JOIN abteilungen ON agenten.abteilung_id = abteilungen.id;</pre>
+  <p><code>ON</code> legt fest, <em>wie</em> die Tabellen zusammenpassen: hier "die abteilung_id des Agenten muss der id der Abteilung entsprechen". <code>INNER JOIN</code> zeigt nur Zeilen, bei denen <em>beide</em> Seiten einen passenden Partner haben. Agent "Viper" hat <code>abteilung_id = NULL</code>, er hat keine passende Abteilung und fällt bei INNER JOIN komplett raus.</p>
+
+  <h2>LEFT JOIN</h2>
+  <p>Willst du <em>alle</em> Agenten sehen, auch die ohne Abteilung, nutzt du <code>LEFT JOIN</code>: Alle Zeilen der linken (ersten) Tabelle bleiben erhalten, auch wenn es keinen passenden Partner gibt, dann stehen dort einfach <code>NULL</code>-Werte.</p>
+  <pre>SELECT agenten.codename, abteilungen.name AS abteilung
+FROM agenten
+LEFT JOIN abteilungen ON agenten.abteilung_id = abteilungen.id;</pre>
+
+  <div class="box warn">
+    <div class="box-title">RIGHT JOIN &amp; Kompatibilität</div>
+    <p class="mt0" style="margin-bottom:0;"><code>RIGHT JOIN</code> ist das Gegenstück zu LEFT JOIN (alle Zeilen der <em>rechten</em> Tabelle bleiben erhalten). Manche Datenbanksysteme, historisch z. B. ältere SQLite-Versionen, unterstützen kein RIGHT JOIN. Der Trick: Man vertauscht einfach die Reihenfolge der Tabellen und nutzt LEFT JOIN. Das Ergebnis ist identisch.</p>
+  </div>
+
+  <h2>Kurzüberblick</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>JOIN-Typ</th><th>Zeigt</th></tr></thead>
+    <tbody>
+      <tr><td>INNER JOIN</td><td>nur Zeilen mit Treffer auf beiden Seiten</td></tr>
+      <tr><td>LEFT JOIN</td><td>alle Zeilen links, plus Treffer rechts (sonst NULL)</td></tr>
+      <tr><td>RIGHT JOIN</td><td>alle Zeilen rechts, plus Treffer links (sonst NULL)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Self-Join: eine Tabelle mit sich selbst verbinden</h2>
+  <p>Manchmal willst du Zeilen <em>derselben</em> Tabelle miteinander vergleichen, z. B. "welche Agenten arbeiten in derselben Abteilung?". Dafür joinst du die Tabelle mit sich selbst, gibst ihr aber zwei unterschiedliche Alias-Namen:</p>
+  <pre>SELECT a1.codename AS agent_a, a2.codename AS agent_b, a1.abteilung_id
+FROM agenten a1
+JOIN agenten a2 ON a1.abteilung_id = a2.abteilung_id AND a1.id &lt; a2.id;</pre>
+  <p class="small dim">Der Zusatz <code>a1.id &lt; a2.id</code> verhindert, dass jedes Paar doppelt erscheint (einmal als A-B, einmal als B-A) und dass ein Agent nicht mit sich selbst gepaart wird.</p>
+
+  <div class="box ihk">
+    <div class="box-title">IHK-Hinweis</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>JOIN-Diagramme (Venn-Diagramm-artig) sind in der Prüfung ein beliebtes Hilfsmittel, um INNER/LEFT/RIGHT/FULL zu erklären</li>
+      <li>Ohne <code>ON</code>-Bedingung entsteht ein <strong>Kreuzprodukt</strong> (jede Zeile mit jeder), meist ein Fehler, kein gewolltes Feature</li>
+      <li>Tabellen-Aliasse (<code>agenten a1</code>) sparen Schreibarbeit und sind bei Self-Joins zwingend nötig</li>
+    </ul>
+  </div>
+
+  <div class="box exam">
+    <div class="box-title">Mögliche Prüfungsfragen</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Erklären Sie den Unterschied zwischen INNER JOIN und LEFT JOIN an einem eigenen Beispiel.</li>
+      <li>Was ist ein Kreuzprodukt und wodurch entsteht es versehentlich?</li>
+      <li>Formulieren Sie eine Abfrage, die zu jeder Mission den Namen der zuständigen Abteilung anzeigt.</li>
+    </ul>
+  </div>
+
+  <div class="box fact">
+    <div class="box-title">Faktencheck: Wahr oder falsch?</div>
+    <div id="factcheck-5"></div>
+  </div>
+
+  <h2>Sandkasten</h2>
+  <div id="sb5"></div>
+
+  <h2>Kurztest</h2>
+  <p class="dim">Mindestens 80% richtig, um Level 6 freizuschalten.</p>
+  <div id="quiz5"></div>
+
+  <div class="pagenav">
+    <a class="btn" href="04-aggregat.html">&larr; Level 4</a>
+    <a class="btn" href="index.html">Zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('joins');
+  nzBuildSandbox('sb5', "SELECT agenten.codename, abteilungen.name AS abteilung\nFROM agenten\nLEFT JOIN abteilungen ON agenten.abteilung_id = abteilungen.id\nORDER BY abteilung;");
+
+  nzRenderFactcheck('factcheck-5', [
+    { text: 'Ein INNER JOIN zeigt auch Zeilen ohne passenden Partner in der anderen Tabelle.', wahr: false, erklaerung: 'Falsch: INNER JOIN zeigt ausschließlich Zeilen, die auf beiden Seiten einen Treffer haben. Für "auch ohne Treffer" braucht man LEFT/RIGHT/FULL JOIN.' },
+    { text: 'Fehlt bei einem JOIN die ON-Bedingung, entsteht ein Kreuzprodukt aus allen Kombinationen beider Tabellen.', wahr: true, erklaerung: 'Richtig, das nennt man auch CROSS JOIN, bei zwei Tabellen mit 10 und 5 Zeilen ergäbe das 50 Ergebniszeilen.' },
+    { text: 'Ein Self-Join ist technisch verboten, weil eine Tabelle sich nicht selbst referenzieren darf.', wahr: false, erklaerung: 'Falsch: Self-Joins sind völlig normal und werden mit zwei unterschiedlichen Tabellen-Aliassen umgesetzt.' },
+  ]);
+
+  const pool5 = [
+    { q: 'Was zeigt ein INNER JOIN?', options: ['Nur Zeilen mit Treffer auf beiden Seiten', 'Alle Zeilen beider Tabellen, egal ob Treffer', 'Nur Zeilen der linken Tabelle', 'Nur Zeilen der rechten Tabelle'], correct: 0, explain: 'INNER JOIN liefert nur die Schnittmenge, bei der beide Seiten einen passenden Partner haben.' },
+    { q: 'Ein Agent hat keine Abteilung (abteilung_id ist NULL). Bei welchem JOIN erscheint er trotzdem?', options: ['LEFT JOIN (agenten LEFT JOIN abteilungen)', 'INNER JOIN', 'Bei keinem JOIN', 'Nur bei CROSS JOIN mit WHERE'], correct: 0, explain: 'LEFT JOIN behält alle Zeilen der linken Tabelle (agenten), auch ohne Treffer rechts.' },
+    { q: 'Wie entsteht ein Kreuzprodukt (jede Zeile mit jeder)?', options: ['Ein JOIN ohne ON-Bedingung', 'Ein INNER JOIN mit korrekter ON-Bedingung', 'Ein LEFT JOIN mit WHERE-Klausel', 'Das ist in SQL gar nicht möglich'], correct: 0, explain: 'Ohne ON-Bedingung verbindet die Datenbank jede Zeile der einen mit jeder Zeile der anderen Tabelle.' },
+    { q: 'Wofür braucht man bei einem Self-Join zwingend Tabellen-Aliasse?', options: ['Um dieselbe Tabelle zweimal unterscheidbar anzusprechen', 'Um die Abfrage schneller zu machen', 'Weil SQL sonst keine WHERE-Klausel erlaubt', 'Aliasse sind bei Self-Joins nicht nötig'], correct: 0, explain: 'Ohne zwei unterschiedliche Aliasse wüsste die Datenbank nicht, welche "Kopie" der Tabelle gemeint ist.' },
+    { q: 'Wie erreicht man das Verhalten von RIGHT JOIN, falls es nicht unterstützt wird?', options: ['LEFT JOIN mit vertauschter Tabellenreihenfolge', 'INNER JOIN mit WHERE IS NULL', 'Das ist nicht nachbildbar', 'GROUP BY statt JOIN verwenden'], correct: 0, explain: 'LEFT JOIN mit getauschten Tabellen liefert dasselbe Ergebnis wie RIGHT JOIN.' },
+  ];
+  nzRenderQuiz('quiz5', pool5, { count: 5, passRatio: 0.8, levelId: 'joins', onPass: "location.href='06-subqueries.html'" });
+</script>
+</body>
+</html>

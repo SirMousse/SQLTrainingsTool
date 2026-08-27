@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 1: Grundlagen // NULLZEIT SYSTEMS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="nz-topbar"></div>
+
+<div class="wrap">
+  <span class="eyebrow">Zugriffslevel 1 / 7</span>
+  <h1 class="mt0">Grundlagen: Wie eine Datenbank tickt</h1>
+  <p class="dim">Bevor du eine einzige Zeile SQL schreibst, brauchst du das Bild im Kopf: Was ist eine Datenbank eigentlich, und woraus besteht sie?</p>
+
+  <h2>Die Aktenschrank-Analogie</h2>
+  <p>Stell dir eine <strong>Datenbank</strong> wie einen Aktenschrank vor. Jede Schublade ist eine <strong>Tabelle</strong>, zum Beispiel eine Schublade für "Agenten" und eine für "Abteilungen". In jeder Schublade liegen Karteikarten: Jede Karte ist ein <strong>Datensatz</strong> (auch "Zeile" oder "Reihe" genannt), also ein einzelner Eintrag, z. B. ein Agent. Auf jeder Karte stehen die gleichen Kategorien von Informationen: Das sind die <strong>Spalten</strong> (auch "Attribute" oder "Felder"), z. B. Codename, Rang, Gehalt.</p>
+
+  <div class="term">
+    <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span> tabelle: agenten</div>
+    <div class="term-body tight">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>id</th><th>codename</th><th>abteilung_id</th><th>rang</th><th>gehalt</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Falke</td><td>1</td><td>Senior</td><td>68000</td></tr>
+          <tr><td>2</td><td>Wespe</td><td>1</td><td>Junior</td><td>41000</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small dim" style="margin-bottom:0;">Jede Zeile = ein Datensatz. Jede Spalte = eine Eigenschaft, die jeder Datensatz hat.</p>
+    </div>
+  </div>
+
+  <h2>Primärschlüssel &amp; Fremdschlüssel</h2>
+  <p>Damit jede Karteikarte eindeutig auffindbar ist, bekommt sie eine Nummer, die kein zweites Mal vorkommt: den <strong>Primärschlüssel</strong> (<code>PRIMARY KEY</code>), meist eine <code>id</code>-Spalte. Verweist eine Tabelle auf einen Datensatz einer anderen Tabelle, z. B. "Agent Falke gehört zu Abteilung 1", nennt man diese Verweis-Spalte einen <strong>Fremdschlüssel</strong> (<code>FOREIGN KEY</code>). Fremdschlüssel sind die Fäden, mit denen Tabellen miteinander verbunden werden. Genau darum geht es später bei JOINs.</p>
+
+  <h2>Datentypen</h2>
+  <p>Jede Spalte legt fest, welche <em>Art</em> von Wert hineindarf. Die wichtigsten:</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Typ</th><th>Bedeutung</th><th>Beispiel</th></tr></thead>
+    <tbody>
+      <tr><td>INTEGER</td><td>Ganze Zahl</td><td>68000</td></tr>
+      <tr><td>REAL / DECIMAL</td><td>Kommazahl</td><td>19.99</td></tr>
+      <tr><td>TEXT / VARCHAR</td><td>Zeichenkette</td><td>'Falke'</td></tr>
+      <tr><td>DATE / DATETIME</td><td>Datum bzw. Datum + Uhrzeit</td><td>'2026-08-27'</td></tr>
+      <tr><td>BOOLEAN</td><td>Wahr / Falsch (0 / 1)</td><td>true</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Eine Tabelle erschaffen: <code>CREATE TABLE</code></h2>
+  <p>Mit dem Befehl <code>CREATE TABLE</code> definierst du eine neue Schublade im Aktenschrank: Name der Tabelle, Spalten, Datentypen, Schlüssel:</p>
+  <pre>CREATE TABLE abteilungen (
+  id       INTEGER PRIMARY KEY,
+  name     TEXT NOT NULL,
+  standort TEXT NOT NULL
+);</pre>
+  <p class="small dim"><code>NOT NULL</code> bedeutet: Diese Spalte darf niemals leer bleiben. Befehle wie <code>CREATE TABLE</code>, die die <em>Struktur</em> der Datenbank festlegen, gehören zur Kategorie <strong>DDL</strong> (Data Definition Language). In den nächsten Leveln lernst du <strong>DQL</strong> (Abfragen, <code>SELECT</code>) und <strong>DML</strong> (Daten verändern, <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>).</p>
+
+  <div class="box ihk">
+    <div class="box-title">IHK-Hinweis</div>
+    <p class="mt0">In der Prüfung wird oft ein <strong>ER-Modell</strong> (Entity-Relationship-Modell) vorgegeben, aus dem du die Tabellenstruktur ableiten musst. Achte besonders auf:</p>
+    <ul style="margin-bottom:0;">
+      <li>Kardinalitäten (1:1, 1:n, m:n): Sie bestimmen, wo der Fremdschlüssel steht</li>
+      <li>bei m:n-Beziehungen brauchst du eine eigene <strong>Verbindungstabelle</strong> (siehe <code>agenten_missionen</code> weiter unten)</li>
+      <li>Normalisierung: Grundidee ist, Daten nicht doppelt zu speichern</li>
+    </ul>
+  </div>
+
+  <div class="box exam">
+    <div class="box-title">Mögliche Prüfungsfragen</div>
+    <ul class="mt0" style="margin-bottom:0;">
+      <li>Was unterscheidet einen Primärschlüssel von einem Fremdschlüssel?</li>
+      <li>Warum benötigt eine m:n-Beziehung eine eigene Tabelle?</li>
+      <li>Nennen Sie zwei Gründe, warum eine Spalte <code>NOT NULL</code> definiert werden sollte.</li>
+    </ul>
+  </div>
+
+  <div class="box fact">
+    <div class="box-title">Faktencheck: Wahr oder falsch?</div>
+    <div id="factcheck-1"></div>
+  </div>
+
+  <h2>Sandkasten: die Trainingsdatenbank erkunden</h2>
+  <p>Unten läuft eine <strong>echte</strong> SQL-Datenbank (SQLite, im Browser) mit den Tabellen <code>abteilungen</code>, <code>agenten</code>, <code>missionen</code> und <code>agenten_missionen</code>. Probier ruhig herum, nichts kann kaputtgehen, ein Klick auf "DB zurücksetzen" bringt alles zurück.</p>
+  <div id="sb1"></div>
+
+  <h2>Kurztest</h2>
+  <p class="dim">Mindestens 80% richtig, um Level 2 freizuschalten.</p>
+  <div id="quiz1"></div>
+
+  <div class="pagenav">
+    <a class="btn" href="index.html">&larr; Zurück zum Hub</a>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="db-data.js"></script>
+<script>
+  nzRenderTopbar('grundlagen');
+  nzBuildSandbox('sb1', 'SELECT * FROM agenten;');
+
+  // Faktencheck: Wahr/Falsch Karten
+  const facts = [
+    { text: 'SQL wurde ursprünglich in den 1970er-Jahren bei IBM entwickelt.', wahr: true, erklaerung: 'Richtig! SQL entstand ab 1974 bei IBM, basierend auf dem relationalen Modell von Edgar F. Codd (1970).' },
+    { text: 'Eine Tabelle darf mehrere Primärschlüssel-Spalten gleichzeitig haben, die unabhängig voneinander eindeutig sein müssen.', wahr: false, erklaerung: 'Falsch: Es gibt zwar zusammengesetzte Primärschlüssel (mehrere Spalten zusammen), aber dann muss die Kombination eindeutig sein, nicht jede Spalte einzeln.' },
+    { text: 'NULL bedeutet in SQL dasselbe wie die Zahl 0 oder ein leerer Text.', wahr: false, erklaerung: 'Falsch: NULL bedeutet "kein Wert vorhanden" bzw. "unbekannt", das ist etwas anderes als 0 oder "".' },
+  ];
+  nzRenderFactcheck('factcheck-1', facts);
+
+  const pool1 = [
+    { q: 'Wie nennt man eine einzelne Zeile in einer Tabelle?', options: ['Datensatz', 'Spalte', 'Schema', 'Index'], correct: 0, explain: 'Eine Zeile = ein Datensatz (auch "Record" genannt).' },
+    { q: 'Wofür steht die Abkürzung DDL?', options: ['Data Definition Language', 'Data Deletion Language', 'Direct Data Layer', 'Database Design Logic'], correct: 0, explain: 'DDL = Data Definition Language, u. a. CREATE, ALTER, DROP.' },
+    { q: 'Was macht einen Primärschlüssel aus?', options: ['Er ist eindeutig und identifiziert einen Datensatz', 'Er darf sich bei jedem Datensatz wiederholen', 'Er speichert immer Text', 'Er verweist auf eine andere Tabelle'], correct: 0, explain: 'Der Primärschlüssel identifiziert jeden Datensatz eindeutig.' },
+    { q: 'Wann braucht man eine Verbindungstabelle wie agenten_missionen?', options: ['Bei einer m:n-Beziehung', 'Bei einer 1:1-Beziehung', 'Nur bei Textspalten', 'Nie, das ist optional'], correct: 0, explain: 'Eine m:n-Beziehung (viele Agenten an vielen Missionen) braucht eine eigene Verbindungstabelle mit zwei Fremdschlüsseln.' },
+    { q: 'Welcher Datentyp passt am besten für ein Geburtsdatum?', options: ['DATE', 'BOOLEAN', 'INTEGER', 'TEXT ist die einzig sinnvolle Option'], correct: 0, explain: 'DATE ist für Datumswerte gemacht, u. a. für sinnvolle Sortierung und Rechenoperationen.' },
+    { q: 'Was bedeutet NOT NULL?', options: ['Die Spalte darf nie leer bleiben', 'Die Spalte darf nur Zahlen enthalten', 'Die Tabelle darf nicht leer sein', 'Der Wert muss 0 sein'], correct: 0, explain: 'NOT NULL erzwingt, dass für jeden Datensatz ein Wert eingetragen werden muss.' },
+  ];
+  nzRenderQuiz('quiz1', pool1, { count: 5, passRatio: 0.8, levelId: 'grundlagen', onPass: "location.href='02-select.html'" });
+</script>
+</body>
+</html>
